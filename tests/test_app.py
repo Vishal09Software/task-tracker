@@ -1,4 +1,13 @@
+import pytest
+
+import app as app_module
 from app import app
+
+
+@pytest.fixture(autouse=True)
+def reset_tasks():
+    app_module.TASKS.clear()
+    app_module._next_id = 1
 
 
 def client():
@@ -29,5 +38,9 @@ def test_create_task_removes_duplicate_tags():
 
 
 def test_list_tasks():
-    r = client().get("/tasks")
+    c = client()
+    c.post("/tasks", json={"title": "first"})
+    c.post("/tasks", json={"title": "second"})
+    r = c.get("/tasks")
+    assert r.status_code == 200
     assert len(r.json) == 2

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from flask import Flask, jsonify, request
 from markupsafe import escape
@@ -18,7 +18,7 @@ def home():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok", "time": datetime.utcnow().isoformat()})
+    return jsonify({"status": "ok", "time": datetime.now(timezone.utc).isoformat()})
 
 
 @app.route("/tasks", methods=["GET", "POST"])
@@ -26,7 +26,7 @@ def tasks():
     global _next_id
     if request.method == "POST":
         data = request.get_json()
-        tags = list(set(data.get("tags", [])))  # remove duplicate tags
+        tags = list(dict.fromkeys(data.get("tags", [])))  # remove duplicate tags
         task = {"id": _next_id, "title": data["title"], "tags": tags}
         _next_id += 1
         TASKS.append(task)
